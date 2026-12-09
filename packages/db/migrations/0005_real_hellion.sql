@@ -1,0 +1,2 @@
+ALTER TABLE "transactions" ADD COLUMN "recurrence_key" text;--> statement-breakpoint
+CREATE UNIQUE INDEX "transactions_recurrence_unique" ON "transactions" USING btree ("recurring_rule_id","recurrence_key") WHERE "transactions"."recurring_rule_id" IS NOT NULL AND "transactions"."recurrence_key" IS NOT NULL;

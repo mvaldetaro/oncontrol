@@ -1,0 +1,141 @@
+# Pipeline de Integração Contínua do OnControl.
+#
+# Gatilhos:
+#   - push em main
+#   - pull_request contra main
+#
+# Objetivo: validar lint, typecheck, testes unitários/integrados (Vitest, com
+# Postgres local), build dos pacotes/apps, varredura de segurança das
+# dependências e testes end-to-end (Playwright/Chromium) a cada PR ou merge em
+# main, bloqueando merges que quebrem a qualidade base.
+#
+# Observações:
+#   - O serviço Postgres é provisionado dentro do próprio job (services:), com
+#     credenciais locais apenas para CI. Nenhum segredo de produção é necessário.
+#   - A string de conexão usada pelos testes é
+#     `postgres://postgres:postgres@localhost:5432/oncontrol_test`, igual à
+#     definida em `apps/api/tests/globalSetup.ts`. O `globalSetup` cria o
+#     banco `oncontrol_test` (conectando-se ao banco de manutenção `postgres`)
+#     antes de aplicar as migrations do Drizzle, então o `POSTGRES_DB` do
+#     service é apenas o banco padrão da imagem — o banco de teste é criado
+#     dinamicamente pelo setup do Vitest.
+#   - O step `npm audit` é uma varredura leve. Para uma verificação mais
+#     completa, pode-se adicionar um scanner dedicado (ex.: `pnpm dlx
+#     snyk test`, Dependabot, OSS Review Toolkit) em uma etapa separada sem
+#     alterar este pipeline.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancela execuções em fila da mesma ref para evitar trabalho duplicado quando
+# o desenvolvedor empurra commits adicionais em sequência.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Lint, typecheck, testes e build
+    runs-on: ubuntu-latest
+
+    # Serviço de banco de dados local para os testes do Vitest. Usa a mesma
+    # imagem e credenciais do `compose.yaml` (postgres/postgres), mas apenas
+    # dentro do runner — nenhum segredo é exposto.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          # Banco padrão da imagem. O `globalSetup` cria o `oncontrol_test`
+          # em tempo de execução, então o `POSTGRES_DB` aqui é só para o
+          # `pg_isready` e o bootstrap da imagem.
+          POSTGRES_DB: oncontrol_test
+        ports:
+          - 5432:5432
+        # Espera o Postgres aceitar conexões antes de prosseguir. Necessário
+        # porque o `globalSetup` conecta em `localhost:5432`.
+        options: >-
+          --health-cmd "pg_isready -U postgres -d oncontrol_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      # 1. Checkout do código fonte na ref que disparou o workflow.
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      # 2. Habilita o pnpm com a versão fixada no campo `packageManager` do
+      #    `package.json` (pnpm@11.9.0), garantindo reprodutibilidade.
+      - name: Habilitar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+
+      # 3. Instala o Node 22 (engines do projeto exigem `>=22 <23`) e configura
+      #    o cache do pnpm para acelerar execuções subsequentes.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # 4. Instalação estrita a partir do lockfile — falha se o `pnpm-lock.yaml`
+      #    estiver fora de sincronia com o `package.json`.
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      # 5. Lint do monorepo (Biome + ESLint, conforme `pnpm lint`).
+      - name: Lint
+        run: pnpm lint
+
+      # 6. Checagem de tipos em todos os workspaces.
+      - name: Typecheck
+        run: pnpm typecheck
+
+      # 7. Suíte de testes (Vitest recursivo). O `globalSetup` da API cria o
+      #    banco `oncontrol_test` e aplica as migrations antes dos testes.
+      - name: Testes
+        run: pnpm test
+        env:
+          # Conexão com o banco de manutenção para `CREATE DATABASE`.
+          ADMIN_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+          # Conexão usada pelos testes (Vitest + Drizzle).
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/oncontrol_test
+
+      # 8. Build de produção de todos os workspaces (apps + packages).
+      - name: Build
+        run: pnpm build
+
+      # 9. Varredura de vulnerabilidades conhecidas nas dependências. O
+      #    `--audit-level=high` falha o job apenas em vulnerabilidades de
+      #    severidade alta ou crítica. Esta é uma checagem leve; scanners
+      #    dedicados (Snyk, Dependabot, OSV-Scanner) podem ser adicionados
+      #    em uma etapa dedicada sem alterar este pipeline.
+      - name: Auditoria de dependências (npm audit)
+        run: npm audit --audit-level=high
+
+      # 10. Instala os binários do Chromium para os testes e2e do Playwright.
+      #     O `--with-deps` instala também as dependências de sistema
+      #     necessárias para o headless Chromium rodar no Ubuntu.
+      - name: Instalar navegadores do Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      # 11. Testes end-to-end (Playwright). Assume que existe um script
+      #     `test:e2e` configurado no `package.json` da raiz
+      #     (`playwright test`).
+      - name: Testes E2E
+        run: pnpm test:e2e
+
+      # Exemplo de etapa de deploy (NÃO habilitada). Mantida comentada como
+      # placeholder para fluxos futuros; nenhum deploy real é disparado por
+      # este workflow.
+      # - name: Deploy
+      #   if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      #   run: echo "Deploy placeholder — descomentar e configurar aqui."

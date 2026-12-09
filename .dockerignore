@@ -1,0 +1,33 @@
+# Dependências instaladas no host (reinstaladas dentro da imagem)
+node_modules
+**/node_modules
+.pnpm-store
+
+# Segredos e ambiente local — nunca entram na imagem
+.env
+.env.*
+!.env.example
+
+# Artefatos de build e caches
+.output
+.nitro
+.tanstack
+.vinxi
+dist
+build
+*.tsbuildinfo
+routeTree.gen.ts
+
+# Controle de versão e CI
+.git
+.github
+
+# Tooling e análise local
+.omo
+.codegraph
+coverage
+playwright-report
+test-results
+
+# Sistema
+.DS_Store

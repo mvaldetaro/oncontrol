@@ -1,0 +1,2 @@
+ALTER TABLE "allocations" ALTER COLUMN "source_transaction_id" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "allocations" ADD CONSTRAINT "allocations_source_check" CHECK ("allocations"."source_transaction_id" IS NOT NULL OR "allocations"."transfer_id" IS NOT NULL);

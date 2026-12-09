@@ -1,0 +1,34 @@
+{
+  "name": "@oncontrol/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "API HTTP Fastify — proprietária das regras de negócio financeiras.",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.0",
+    "@fastify/cors": "^11.0.0",
+    "@fastify/jwt": "^9.0.0",
+    "@fastify/rate-limit": "^11.2.0",
+    "@oncontrol/config": "workspace:*",
+    "@oncontrol/contracts": "workspace:*",
+    "@oncontrol/db": "workspace:*",
+    "@oncontrol/domain-types": "workspace:*",
+    "fastify": "^5.2.0",
+    "fastify-plugin": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "drizzle-orm": "^0.38.3",
+    "tsup": "^8.5.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

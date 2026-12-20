@@ -5,6 +5,8 @@ import type {
   ReactNode,
   SelectHTMLAttributes,
 } from "react";
+import { useEffect, useState } from "react";
+import { CurrencyInput } from "react-currency-mask";
 
 /** Junta classes condicionais, ignorando valores falsos. */
 export function cn(...classes: Array<string | false | null | undefined>): string {
@@ -116,6 +118,97 @@ export function TextInput({ label, hint, error, id, className, ...rest }: TextIn
       ) : null}
       <input
         id={inputId}
+        className={cn(
+          "h-10 w-full rounded-md border bg-white px-3 text-sm text-ink placeholder:text-muted",
+          "focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40",
+          error !== undefined ? "border-error" : "border-line",
+          className,
+        )}
+        aria-invalid={error !== undefined ? true : undefined}
+        {...rest}
+      />
+      {error !== undefined ? (
+        <span className="text-xs text-error">{error}</span>
+      ) : hint !== undefined ? (
+        <span className="text-xs text-muted">{hint}</span>
+      ) : null}
+    </div>
+  );
+}
+
+/** Remove máscara pt-BR (R$ 1.000,50) de volta para decimal (1000.50). */
+export function unmaskMoney(value: string): string {
+  if (value === "") return "";
+  const semPrefixo = value.replace(/^R\$\s*/, "");
+  const semPontos = semPrefixo.replace(/\./g, "");
+  const decimal = semPontos.replace(",", ".");
+  const numero = Number(decimal);
+  return Number.isNaN(numero) ? "" : numero.toString();
+}
+
+/** Formata um decimal (1000.50) para exibição com máscara pt-BR (R$ 1.000,50). */
+export function maskMoney(value: string): string {
+  if (value === "") return "";
+  const numero = Number(value);
+  if (Number.isNaN(numero)) return "";
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  }).format(numero);
+}
+
+interface MoneyInputProps
+  extends Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    "onChange" | "value" | "defaultValue" | "max"
+  > {
+  label?: string;
+  hint?: string;
+  error?: string;
+  value?: string;
+  onChange?: (value: string) => void;
+}
+
+/** Campo monetário com máscara pt-BR na digitação. Emite valor decimal (ex.: "1000.50"). */
+export function MoneyInput({
+  label,
+  hint,
+  error,
+  id,
+  className,
+  value = "",
+  onChange,
+  ...rest
+}: MoneyInputProps) {
+  const inputId = id ?? rest.name;
+  const [masked, setMasked] = useState(maskMoney(String(value)));
+
+  useEffect(() => {
+    setMasked(maskMoney(String(value)));
+  }, [value]);
+
+  function handleChangeValue(
+    _event: React.ChangeEvent<HTMLInputElement>,
+    originalValue: number | string,
+  ) {
+    onChange?.(String(originalValue));
+  }
+
+  return (
+    <div className="flex flex-col gap-1">
+      {label !== undefined ? (
+        <label htmlFor={inputId} className="text-sm font-medium text-ink">
+          {label}
+        </label>
+      ) : null}
+      <CurrencyInput
+        id={inputId}
+        locale="pt-BR"
+        currency="BRL"
+        value={masked === "" ? undefined : masked}
+        onChangeValue={handleChangeValue}
         className={cn(
           "h-10 w-full rounded-md border bg-white px-3 text-sm text-ink placeholder:text-muted",
           "focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40",

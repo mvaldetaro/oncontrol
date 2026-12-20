@@ -105,6 +105,7 @@ import {
   FormCard,
   ListPanel,
   ListRow,
+  MoneyInput,
   RowActions,
   Select,
   Spinner,
@@ -386,13 +387,11 @@ export function ContasTab() {
             onChange={(event) => setType(event.target.value as AccountType)}
             options={ACCOUNT_TYPE_OPTIONS}
           />
-          <TextInput
+          <MoneyInput
             label="Saldo inicial"
             name="account-initial-balance"
             value={initialBalance}
-            onChange={(event) => setInitialBalance(event.target.value)}
-            placeholder="0"
-            inputMode="decimal"
+            onChange={setInitialBalance}
             hint="Valor decimal (opcional)."
           />
           <TextInput

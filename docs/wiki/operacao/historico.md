@@ -1,3 +1,13 @@
+---
+titulo: Histórico de Implementação
+tipo: historico
+status: vigente
+atualizado: 2026-12-20
+fontes:
+  - docs/HISTORY.md
+verificacao: "absorvido de docs/HISTORY.md em 2026-12-20 (conteúdo completo)"
+---
+
 # Histórico de Implementação
 
 Registro cronológico das tarefas concluídas, com arquivos alterados e validações efetuadas.
@@ -436,17 +446,9 @@ Registro cronológico das tarefas concluídas, com arquivos alterados e validaç
 
 ### Observações / pendências
 
-- **E2E de navegador completo nos fluxos core:** os cenários 1–3 (salário+alocação,
-  benefício, cartão+fatura) e o ledger básico têm specs de navegador. Para isso,
-  o formulário de instrumentos ganhou `accountId`/`creditCardId` e a aba Contas
-  ganhou o editor de restrições de benefício (DEC-039). Os cenários 4–10
-  permanecem cobertos em integração e mapeados em `docs/e2e.md`.
-- **Métricas de domínio instrumentadas:** `dashboard_request_duration_ms` (summary)
-  e os canários `oncontrol_{split,installment,invoice}_divergences` (gauges,
-  computados sob demanda no `GET /metrics`) — DEC-039. Métricas do worker
-  (jobs/retries/idempotência) seguem pós-MVP por pertencerem a outro processo.
-- **CI/CD** exige segredos apenas para deploy futuro; os testes usam Postgres local
-  do próprio runner (nenhum segredo de produção no pipeline).
+- **E2E de navegador completo nos fluxos core:** os cenários 1–3 (salário+alocação, benefício, cartão+fatura) e o ledger básico têm specs de navegador. Para isso, o formulário de instrumentos ganhou `accountId`/`creditCardId` e a aba Contas ganhou o editor de restrições de benefício (DEC-039). Os cenários 4–10 permanecem cobertos em integração e mapeados em `docs/e2e.md`.
+- **Métricas de domínio instrumentadas:** `dashboard_request_duration_ms` (summary) e os canários `oncontrol_{split,installment,invoice}_divergences` (gauges, computados sob demanda no `GET /metrics`) — DEC-039. Métricas do worker (jobs/retries/idempotência) seguem pós-MVP por pertencerem a outro processo.
+- **CI/CD** exige segredos apenas para deploy futuro; os testes usam Postgres local do próprio runner (nenhum segredo de produção no pipeline).
 
 **Status:** Etapa 10 concluída. MVP pronto para uso (Gate F do PLANNING).
 
@@ -536,3 +538,27 @@ Registro cronológico das tarefas concluídas, com arquivos alterados e validaç
 - **"Lazer"** foi removido do escopo (não é entidade — é destino de alocação `LEISURE` e categoria).
 
 **Status:** Etapa 11 concluída. CRUD completo (soft delete + edição) disponível na API e na UI para as 8 entidades.
+
+---
+
+## 2026-12-20 — Setup das skills asdlc (issue tracker, triagem, wiki, qualidade)
+
+**Objetivo:** configurar os arquivos de suporte que as skills de fluxo (asdlc-skills) assumem, conforme o skill `setup-asdlc-skills`.
+
+### O que foi feito
+
+- **Issue tracker**: GitHub (`mvaldetaro/oncontrol`), via CLI `gh`. Escrito `docs/agents/issue-tracker.md` (modelo `issue-tracker-github.md`).
+- **Labels de triagem**: mantidas as padrão — 2 categoria (`bug`, `enhancement`) e 5 estado (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), cada string igual ao nome do papel. Escrito `docs/agents/triage-labels.md` e criadas as 7 labels no GitHub via `gh label create --force`.
+- **Wiki**: raiz em `docs/wiki/` (não havia wiki pré-existente, layout padrão LLM-wiki sem perguntar). Criados `docs/wiki/README.md` (índice, frontmatter) e `docs/wiki/LOG.md` (cabeçalho + entrada de setup). Escrito `docs/agents/wiki.md` (convenções: frontmatter, ADRs numerados `0001-slug.md`, LOG só de acréscimo, idioma pt-BR).
+- **Qualidade**: escrito `docs/agents/qualidade.md` com comandos do monorepo (`pnpm typecheck`, `pnpm --filter <workspace> run test`, `pnpm test`, `pnpm lint`, `pnpm build`) e Definition of Done do modelo `qualidade.md`.
+- **`AGENTS.md`**: adicionado bloco `## Skills de agentes` (quatro seções, ponteiros para `docs/agents/*.md`).
+- **Padrões de código**: usuário confirmou criação futura do `CODING_STANDARDS.md`; caminho registrado em `docs/agents/qualidade.md`; instruído para rodar `/setup-code-standards` quando desejar.
+
+### Validações efetuadas
+
+- `gh repo view` — OK (repositório alcançável).
+- `gh auth status` — autenticado como `mvaldetaro`, escopo `repo`.
+- `gh label create` (7 labels) — exit code 0 (criadas ou já existentes via `--force`).
+- Arquivos `docs/agents/*.md`, `docs/wiki/README.md`, `docs/wiki/LOG.md` criados; `AGENTS.md` editado sem sobrescrever conteúdo existente.
+
+**Status:** setup concluído. Próxima ação opcional do usuário: rodar `/setup-code-standards` para criar o `CODING_STANDARDS.md`.

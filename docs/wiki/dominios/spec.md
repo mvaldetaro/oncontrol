@@ -1,3 +1,13 @@
+---
+titulo: Especificação — Controle Financeiro Pessoal
+tipo: especificacao
+status: vigente
+atualizado: 2026-12-20
+fontes:
+  - docs/SPEC.md
+verificacao: "absorvido de docs/SPEC.md em 2026-12-20 (conteúdo completo)"
+---
+
 # Especificação — Controle Financeiro Pessoal orientado a origem, alocação e meio de pagamento
 
 O princípio central da aplicação é separar conceitos que normalmente são misturados em gerenciadores financeiros.

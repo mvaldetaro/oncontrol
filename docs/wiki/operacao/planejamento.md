@@ -1,3 +1,13 @@
+---
+titulo: Planning de Implementação — Controle Financeiro Pessoal
+tipo: planejamento
+status: vigente
+atualizado: 2026-12-20
+fontes:
+  - docs/PLANNING.md
+verificacao: "absorvido de docs/PLANNING.md em 2026-12-20 (conteúdo completo)"
+---
+
 # Planning de Implementação — Controle Financeiro Pessoal
 
 > **Fontes de verdade:** `SPEC-controle-financeiro-pessoal(2).md` e `ARCHITECTURE-controle-financeiro-pessoal(2).md`  
@@ -1582,10 +1592,9 @@ O MVP (Etapas 0–10) entregou **Create/Read** para os lançamentos e **Create/R
 ## Regras de re-derivação (invariantes)
 
 - **Receita** editada/cancelada → re-deriva (recria) alocações via `createAllocationsForIncome`; ao cancelar, remove as alocações derivadas para não desbalancear o resumo.
-- **Despesa** com cartão de crédito editada/cancelada → re-resolve a fatura (`computeInvoiceDates`) e recomputa o `totalAmount`; `recomputeInvoiceTotal` passa a ignorar `CANCELLED`.
-- **Transferência** de liquidação de fatura (`toAccountId = null`, DEC-024) é **bloqueada** para PATCH/DELETE (gerida só pelo fluxo de fatura).
-- **Prestação** `REALIZED` não é cancelável via DELETE (histórico); planos cancelados cancelam as prestações `PLANNED/CONFIRMED` e preservam as `REALIZED`.
-- **Splits**: PATCH não reescreve splits (DEC-017); alterar `amount` de transação com splits é rejeitado (RN-025).
+- **Despesa** com cartão de crédito editada/cancelada → re-resolve a fatura (`computeInvoiceDates`) e recomputa o total; `recomputeInvoiceTotal` passa a ignorar `CANCELLED`.
+- **Transferência** de liquidação de fatura (`toAccountId = null`, DEC-024) é **bloqueada** para PATCH/DELETE (`TRANSFER_SETTLEMENT_LOCKED`); alterar `amount` de transação com splits é rejeitado (`TRANSACTION_SPLIT_AMOUNT_LOCKED`, RN-025); prestações `REALIZED` não são canceláveis (`INSTALLMENT_REALIZED_LOCKED`); estornos (`reversalOfId`) não são editáveis nem canceláveis.
+- **Mapeamento de erros:** reordenado `httpStatusFor` para que códigos explícitos (ex.: `TRANSACTION_ALREADY_REVERSED` → 409) precedam os prefixos (ex.: `TRANSACTION_` → 422). `TRANSFER_SETTLEMENT_LOCKED`/`TRANSFER_TO_ACCOUNT_REQUIRED` mapeados explicitamente para 422.
 
 ## Critério de conclusão
 

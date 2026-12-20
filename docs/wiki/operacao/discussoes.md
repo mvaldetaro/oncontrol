@@ -1,3 +1,13 @@
+---
+titulo: Discussões sobre o projeto
+tipo: discussoes
+status: vigente
+atualizado: 2026-12-20
+fontes:
+  - docs/DISCUSSIONS.md
+verificacao: "absorvido de docs/DISCUSSIONS.md em 2026-12-20 (conteúdo completo)"
+---
+
 # Discussões sobre o projeto
 
 Registro de dúvidas, dilemas de design, tradeoffs significativos e decisões que exigiram validação com o usuário.
@@ -37,10 +47,7 @@ Usuário validou a **Opção A em todos os pontos** (read model sob demanda; lim
 
 ### Contexto
 
-O PLANNING §Etapa 10 lista 10 cenários E2E de navegador. Não havia Playwright no
-projeto, e todos os fluxos financeiros já estavam cobertos em nível de integração
-(`app.inject` + PostgreSQL real). A UI web é grande (16 abas) e testes de
-navegador são mais frágeis.
+O PLANNING §Etapa 10 lista 10 cenários E2E de navegador. Não havia Playwright no projeto, e todos os fluxos financeiros já estavam cobertos em nível de integração (`app.inject` + PostgreSQL real). A UI web é grande (16 abas) e testes de navegador são mais frágeis.
 
 ### Opções consideradas
 
@@ -50,25 +57,15 @@ navegador são mais frágeis.
 
 ### Resolução
 
-Usuário validou a **Opção A** (subset representativo + documentar o restante).
-Formalizado na DEC-038.
+Usuário validou a **Opção A** (subset representativo + documentar o restante). Formalizado na DEC-038.
 
 ### Descoberta durante a implementação
 
-Dois dos três fluxos "core" (benefício e cartão+fatura) **não são executáveis via
-a UI atual**: o formulário "Instrumentos" só envia `name`/`type`, sem o
-`accountId`/`creditCardId` exigidos pela API para `BENEFIT_CARD`/`CREDIT_CARD`, e
-não há editor de restrições por categoria. Em vez de expandir escopo (mudança de
-UI), o subset de navegador ficou com os fluxos **salário+alocação** e
-**ledger básico**, e os demais permanecem cobertos em integração — documentado em
-`docs/e2e.md`.
+Dois dos três fluxos "core" (benefício e cartão+fatura) **não são executáveis via a UI atual**: o formulário "Instrumentos" só envia `name`/`type`, sem o `accountId`/`creditCardId` exigidos pela API para `BENEFIT_CARD`/`CREDIT_CARD`, e não há editor de restrições por categoria. Em vez de expandir escopo (mudança de UI), o subset de navegador ficou com os fluxos **salário+alocação** e **ledger básico**, e os demais permanecem cobertos em integração — documentado em `docs/e2e.md`.
 
 ### Resolução da pendência
 
-O formulário de instrumentos ganhou `accountId`/`creditCardId` e a aba Contas
-ganhou o editor de restrições de benefício (DEC-039). Com isso, os cenários 2
-(benefício) e 3 (cartão+fatura) passaram a ter E2E de navegador
-(`e2e/beneficio.spec.ts` e `e2e/cartao-fatura.spec.ts`).
+O formulário de instrumentos ganhou `accountId`/`creditCardId` e a aba Contas ganhou o editor de restrições de benefício (DEC-039). Com isso, os cenários 2 (benefício) e 3 (cartão+fatura) passaram a ter E2E de navegador (`e2e/beneficio.spec.ts` e `e2e/cartao-fatura.spec.ts`).
 
 ### Perguntas em aberto
 

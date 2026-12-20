@@ -1,3 +1,13 @@
+---
+titulo: ARCHITECTURE.md — Controle Financeiro Pessoal
+tipo: arquitetura
+status: vigente
+atualizado: 2026-12-20
+fontes:
+  - docs/ARCHITECTURE.md
+verificacao: "absorvido de docs/ARCHITECTURE.md em 2026-12-20 (conteúdo completo)"
+---
+
 # ARCHITECTURE.md — Controle Financeiro Pessoal
 
 > Documento vivo de arquitetura para compreensão rápida do sistema por pessoas e agentes de desenvolvimento.
@@ -1083,8 +1093,8 @@ Browser
    |                               |
    v                               v
 [postgres: PostgreSQL]       [worker: Node.js]
-                                   |
-                                   +----> PostgreSQL
+                                    |
+                                    +----> PostgreSQL
 ```
 
 No desenvolvimento local e em uma implantação pessoal/self-hosted, esses processos podem ser orquestrados por **Docker Compose**.
@@ -1570,53 +1580,69 @@ Somente após necessidade comprovada:
 **Repository URL:** TBD  
 **Primary Contact/Team:** TBD  
 **Date of Last Update:** 2026-08-15
+
 ---
 
 ## 18. Glossary / Acronyms
 
 ### Account
+
 Local lógico onde um saldo é mantido.
 
 ### Allocation
+
 Destinação planejada de recursos para orçamento, meta, reserva, investimento ou outra finalidade. Pode ser apenas orçamentária ou vinculada a uma transferência real.
 
 ### Benefit Account
+
 Conta de saldo restrito para benefícios como Vale/Ticket Alimentação ou Refeição.
 
 ### Cash View
+
 Leitura baseada em entradas e saídas efetivas das contas.
 
 ### Category
+
 Classificação econômica que responde em que o dinheiro foi consumido.
 
 ### Commitment / InstallmentPlan
+
 Obrigação financeira futura consolidada, como uma compra parcelada.
 
 ### Competence View
+
 Leitura econômica que reconhece receitas e despesas conforme a competência, independentemente do momento de liquidação de caixa.
 
 ### CreditCardInvoice
+
 Agrupamento de lançamentos de cartão de crédito que será liquidado posteriormente por uma conta do usuário.
 
 ### IncomeSource
+
 Origem econômica do dinheiro, como salário, benefício, provento ou bônus.
 
 ### Installment
+
 Ocorrência individual de pagamento pertencente a uma parte de um compromisso parcelado.
 
 ### InstallmentLeg
+
 Parte de um compromisso parcelado financiada por um instrumento específico.
 
 ### PaymentInstrument
+
 Mecanismo utilizado para executar um pagamento, como Pix, débito, cartão de crédito ou cartão de benefício.
 
 ### Reserved Balance
+
 Parcela do saldo atual comprometida com obrigações confirmadas ainda não liquidadas.
 
 ### Free Balance
+
 Saldo atual menos valores reservados.
 
 ### Transfer
+
 Movimentação de recursos entre contas do próprio usuário, sem efeito sobre receita ou despesa econômica.
 
 ---
@@ -1632,6 +1658,7 @@ Para contribuir no código sem quebrar a semântica financeira, um agente deve s
 5. Para qualquer mudança em cartão/fatura, rode testes de não duplicação.
 6. Para qualquer mudança em recorrência/prestações, valide idempotência.
 7. Para qualquer mudança em transferências/alocações, valide impacto econômico versus impacto de caixa.
+
 8. Para qualquer novo relatório, declare explicitamente quais naturezas/status/datas entram no cálculo.
 9. Para qualquer alteração de schema, preservar histórico contínuo e relacionamentos multi-ano.
 10. Atualize este `ARCHITECTURE.md` e o ADR correspondente quando uma decisão estrutural mudar.
@@ -1658,7 +1685,7 @@ Para contribuir no código sem quebrar a semântica financeira, um agente deve s
 A arquitetura do MVP estará adequadamente implementada quando:
 
 - todos os conceitos financeiros centrais tiverem módulos e modelos explícitos;
-- os fluxos de cartão/fatura não produzirem dupla contabilização;
+- os fluxos de cartão/fatura não produzirão dupla contabilização;
 - transferências próprias forem neutras no resultado econômico;
 - benefício for representado como receita + conta restrita + instrumento + despesa;
 - alocações puderem existir sem movimentação física e, quando necessário, apontar para transferências;

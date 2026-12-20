@@ -5,7 +5,7 @@ import type {
   ReactNode,
   SelectHTMLAttributes,
 } from "react";
-import { CurrencyInput } from "react-currency-mask";
+import { useEffect, useState } from "react";
 
 /** Junta classes condicionais, ignorando valores falsos. */
 export function cn(...classes: Array<string | false | null | undefined>): string {
@@ -135,17 +135,39 @@ export function TextInput({ label, hint, error, id, className, ...rest }: TextIn
   );
 }
 
-/** Formata um decimal (1000.50) para exibição com máscara pt-BR (R$ 1.000,50). */
-export function maskMoney(value: string): string {
-  if (value === "") return "";
-  const numero = Number(value);
-  if (Number.isNaN(numero)) return "";
+function digitsToMasked(digits: string): string {
+  if (digits === "") return "";
+  const cents = Number(digits);
+  if (Number.isNaN(cents)) return "";
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: "BRL",
     minimumFractionDigits: 2,
-    maximumFractionDigits: 4,
-  }).format(numero);
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
+}
+
+function decimalToDigits(value: string): string {
+  if (value === "") return "";
+  const trimmed = value.trim();
+  if (trimmed === "") return "";
+  // aceita "1000.50", "1000,50", "1000"
+  const normalized = trimmed.replace(",", ".");
+  const number = Number(normalized);
+  if (Number.isNaN(number)) return "";
+  const cents = Math.round(Math.abs(number) * 100);
+  const sign = number < 0 ? "-" : "";
+  return `${sign}${String(cents)}`;
+}
+
+function digitsToDecimal(digits: string): string {
+  if (digits === "" || digits === "-") return "";
+  const isNegative = digits.startsWith("-");
+  const onlyDigits = digits.replace(/\D/g, "");
+  if (onlyDigits === "") return "";
+  const cents = Number(onlyDigits);
+  const value = (cents / 100).toFixed(2);
+  return isNegative ? `-${value}` : value;
 }
 
 interface MoneyInputProps
@@ -172,18 +194,39 @@ export function MoneyInput({
   ...rest
 }: MoneyInputProps) {
   const inputId = id ?? rest.name;
-  const masked = maskMoney(String(value));
+  const [display, setDisplay] = useState(() => {
+    const digits = decimalToDigits(String(value));
+    return digitsToMasked(digits.replace("-", ""));
+  });
 
-  function handleChangeValue(
-    _event: React.ChangeEvent<HTMLInputElement>,
-    originalValue: number | string,
-  ) {
-    onChange?.(String(originalValue));
+  useEffect(() => {
+    const digits = decimalToDigits(String(value));
+    if (digits === "") {
+      setDisplay("");
+      return;
+    }
+    const isNegative = digits.startsWith("-");
+    const masked = digitsToMasked(digits.replace("-", ""));
+    setDisplay(isNegative ? `-${masked.replace(/^R\$\s?/, "R$ ")}` : masked);
+  }, [value]);
+
+  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const raw = event.target.value;
+    const isNegative = raw.trim().startsWith("-");
+    const onlyDigits = raw.replace(/\D/g, "");
+    if (onlyDigits === "") {
+      setDisplay("");
+      onChange?.("");
+      return;
+    }
+    const masked = digitsToMasked(onlyDigits);
+    const nextDisplay = isNegative ? `-${masked}` : masked;
+    setDisplay(nextDisplay);
+    onChange?.(digitsToDecimal(isNegative ? `-${onlyDigits}` : onlyDigits));
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     const key = event.key;
-    // Permite controles, setas, backspace, delete, tab, enter, escape
     const allowedControls = [
       "Backspace",
       "Delete",
@@ -200,11 +243,9 @@ export function MoneyInput({
     const isControl =
       allowedControls.includes(key) || event.ctrlKey || event.metaKey || event.altKey;
     if (isControl) return;
-    // Permite apenas dígitos, vírgula, ponto e sinal de menos (início)
-    const isNumber = /^[0-9,.-]$/.test(key);
-    if (!isNumber) {
-      event.preventDefault();
-    }
+    // Permite dígitos e sinal de menos
+    if (/^[0-9-]$/.test(key)) return;
+    event.preventDefault();
   }
 
   return (
@@ -214,14 +255,14 @@ export function MoneyInput({
           {label}
         </label>
       ) : null}
-      <CurrencyInput
+      <input
         id={inputId}
-        locale="pt-BR"
-        currency="BRL"
-        inputMode="decimal"
-        defaultValue={masked === "" ? undefined : masked}
-        onChangeValue={handleChangeValue}
+        type="text"
+        inputMode="numeric"
+        value={display}
+        onChange={handleChange}
         onKeyDown={handleKeyDown}
+        placeholder="R$ 0,00"
         className={cn(
           "h-10 w-full rounded-md border bg-white px-3 text-sm text-ink placeholder:text-muted",
           "focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40",

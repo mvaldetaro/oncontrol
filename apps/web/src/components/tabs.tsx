@@ -1188,14 +1188,7 @@ export function ReceitasTab() {
           placeholder="Ex.: Salário mensal"
           autoComplete="off"
         />
-        <TextInput
-          label="Valor"
-          name="income-amount"
-          value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-          placeholder="0"
-          inputMode="decimal"
-        />
+        <MoneyInput label="Valor" name="income-amount" value={amount} onChange={setAmount} />
         <Select
           label="Fonte de receita"
           name="income-source"
@@ -1438,14 +1431,7 @@ export function DespesasTab() {
           placeholder="Ex.: Compra no mercado"
           autoComplete="off"
         />
-        <TextInput
-          label="Valor"
-          name="expense-amount"
-          value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-          placeholder="0"
-          inputMode="decimal"
-        />
+        <MoneyInput label="Valor" name="expense-amount" value={amount} onChange={setAmount} />
         <Select
           label="Categoria"
           name="expense-category"
@@ -1668,21 +1654,12 @@ export function TransferenciasTab() {
           options={accountOptions}
           placeholder="Selecione a conta"
         />
-        <TextInput
-          label="Valor"
-          name="transfer-amount"
-          value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-          placeholder="0"
-          inputMode="decimal"
-        />
-        <TextInput
+        <MoneyInput label="Valor" name="transfer-amount" value={amount} onChange={setAmount} />
+        <MoneyInput
           label="Taxa (opcional)"
           name="transfer-fee"
           value={feeAmount}
-          onChange={(event) => setFeeAmount(event.target.value)}
-          placeholder="0"
-          inputMode="decimal"
+          onChange={setFeeAmount}
         />
         <TextInput
           label="Data"

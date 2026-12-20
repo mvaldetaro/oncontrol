@@ -188,6 +188,32 @@ export function MoneyInput({
     onChange?.(String(originalValue));
   }
 
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    const key = event.key;
+    // Permite controles, setas, backspace, delete, tab, enter, escape
+    const allowedControls = [
+      "Backspace",
+      "Delete",
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+      "Tab",
+      "Enter",
+      "Escape",
+      "Home",
+      "End",
+    ];
+    const isControl =
+      allowedControls.includes(key) || event.ctrlKey || event.metaKey || event.altKey;
+    if (isControl) return;
+    // Permite apenas dígitos, vírgula, ponto e sinal de menos (início)
+    const isNumber = /^[0-9,.-]$/.test(key);
+    if (!isNumber) {
+      event.preventDefault();
+    }
+  }
+
   return (
     <div className="flex flex-col gap-1">
       {label !== undefined ? (
@@ -199,8 +225,10 @@ export function MoneyInput({
         id={inputId}
         locale="pt-BR"
         currency="BRL"
+        inputMode="decimal"
         value={masked === "" ? undefined : masked}
         onChangeValue={handleChangeValue}
+        onKeyDown={handleKeyDown}
         className={cn(
           "h-10 w-full rounded-md border bg-white px-3 text-sm text-ink placeholder:text-muted",
           "focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40",

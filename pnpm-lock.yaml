@@ -105,9 +105,6 @@ importers:
       react:
         specifier: ^19.2.0
         version: 19.2.8
-      react-currency-mask:
-        specifier: ^1.3.5
-        version: 1.3.5(react@19.2.8)
       react-dom:
         specifier: ^19.2.0
         version: 19.2.8(react@19.2.8)
@@ -3280,11 +3277,6 @@ packages:
 
   quick-format-unescaped@4.0.4:
     resolution: {integrity: sha512-tYC1Q1hgyRuHgloV/YXs2w15unPVh8qfu/qCTfhTYamaw7fyhumKa2yGpdSo87vY32rIclj+4fWYQXUMs9EHvg==}
-
-  react-currency-mask@1.3.5:
-    resolution: {integrity: sha512-AOBY3ufto5gSmB8mgU56C12jMHwXbenjr6ctPIUz81AupA5dlBurXuc3SPQYR+BFfyYuJvpEvTmZwOI4r5sbpA==}
-    peerDependencies:
-      react: ^18.0.0 || ^19.0.0
 
   react-dom@19.2.8:
     resolution: {integrity: sha512-rVprimfGBG3DR+Tq0IQG2DT5PxKth1WIGDmj5yPmlzr4YBe7uyE+Du4oVqTDXZSHGGGXRtTJEGSSePyQCMBglQ==}
@@ -6800,10 +6792,6 @@ snapshots:
 
   quick-format-unescaped@4.0.4: {}
 
-  react-currency-mask@1.3.5(react@19.2.8):
-    dependencies:
-      react: 19.2.8
-
   react-dom@19.2.8(react@19.2.8):
     dependencies:
       react: 19.2.8
@@ -6869,7 +6857,7 @@ snapshots:
   rolldown@1.2.4:
     dependencies:
       '@oxc-project/types': 0.144.0
-      '@rolldown/pluginutils': 1.0.1
+      '@rolldown/pluginutils': 1.1.2
     optionalDependencies:
       '@rolldown/binding-android-arm64': 1.2.4
       '@rolldown/binding-darwin-arm64': 1.2.4

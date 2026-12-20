@@ -5,7 +5,6 @@ import type {
   ReactNode,
   SelectHTMLAttributes,
 } from "react";
-import { useEffect, useState } from "react";
 import { CurrencyInput } from "react-currency-mask";
 
 /** Junta classes condicionais, ignorando valores falsos. */
@@ -173,18 +172,12 @@ export function MoneyInput({
   ...rest
 }: MoneyInputProps) {
   const inputId = id ?? rest.name;
-  const [masked, setMasked] = useState(maskMoney(String(value)));
-
-  useEffect(() => {
-    setMasked(maskMoney(String(value)));
-  }, [value]);
+  const masked = maskMoney(String(value));
 
   function handleChangeValue(
     _event: React.ChangeEvent<HTMLInputElement>,
     originalValue: number | string,
-    maskedValue: number | string,
   ) {
-    setMasked(String(maskedValue));
     onChange?.(String(originalValue));
   }
 
@@ -226,7 +219,7 @@ export function MoneyInput({
         locale="pt-BR"
         currency="BRL"
         inputMode="decimal"
-        value={masked === "" ? undefined : masked}
+        defaultValue={masked === "" ? undefined : masked}
         onChangeValue={handleChangeValue}
         onKeyDown={handleKeyDown}
         className={cn(

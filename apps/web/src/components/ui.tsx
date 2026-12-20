@@ -5,7 +5,6 @@ import type {
   ReactNode,
   SelectHTMLAttributes,
 } from "react";
-import { useEffect, useState } from "react";
 import { CurrencyInput } from "react-currency-mask";
 
 /** Junta classes condicionais, ignorando valores falsos. */
@@ -136,16 +135,6 @@ export function TextInput({ label, hint, error, id, className, ...rest }: TextIn
   );
 }
 
-/** Remove máscara pt-BR (R$ 1.000,50) de volta para decimal (1000.50). */
-export function unmaskMoney(value: string): string {
-  if (value === "") return "";
-  const semPrefixo = value.replace(/^R\$\s*/, "");
-  const semPontos = semPrefixo.replace(/\./g, "");
-  const decimal = semPontos.replace(",", ".");
-  const numero = Number(decimal);
-  return Number.isNaN(numero) ? "" : numero.toString();
-}
-
 /** Formata um decimal (1000.50) para exibição com máscara pt-BR (R$ 1.000,50). */
 export function maskMoney(value: string): string {
   if (value === "") return "";
@@ -183,11 +172,7 @@ export function MoneyInput({
   ...rest
 }: MoneyInputProps) {
   const inputId = id ?? rest.name;
-  const [masked, setMasked] = useState(maskMoney(String(value)));
-
-  useEffect(() => {
-    setMasked(maskMoney(String(value)));
-  }, [value]);
+  const masked = maskMoney(String(value));
 
   function handleChangeValue(
     _event: React.ChangeEvent<HTMLInputElement>,

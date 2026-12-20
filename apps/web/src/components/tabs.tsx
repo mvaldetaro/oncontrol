@@ -988,13 +988,12 @@ export function CartoesTab() {
           placeholder="Ex.: Nubank"
           autoComplete="off"
         />
-        <TextInput
+        <MoneyInput
           label="Limite"
           name="card-limit"
           value={limitAmount}
-          onChange={(event) => setLimitAmount(event.target.value)}
+          onChange={setLimitAmount}
           placeholder="Ex.: 5000"
-          inputMode="decimal"
         />
         <div className="grid grid-cols-2 gap-3">
           <TextInput
@@ -2031,13 +2030,12 @@ export function OrcamentoTab() {
           options={categoryOptions}
           placeholder="Selecione a categoria"
         />
-        <TextInput
+        <MoneyInput
           label="Valor planejado"
           name="budget-amount"
           value={plannedAmount}
-          onChange={(event) => setPlannedAmount(event.target.value)}
+          onChange={setPlannedAmount}
           placeholder="600"
-          inputMode="decimal"
         />
       </FormCard>
     </div>
@@ -2169,13 +2167,12 @@ export function MetasTab() {
             placeholder="Ex.: Reserva de emergência"
             autoComplete="off"
           />
-          <TextInput
+          <MoneyInput
             label="Valor alvo"
             name="goal-target"
             value={targetAmount}
-            onChange={(event) => setTargetAmount(event.target.value)}
+            onChange={setTargetAmount}
             placeholder="10000"
-            inputMode="decimal"
           />
           <Select
             label="Conta vinculada (opcional)"
@@ -2206,13 +2203,12 @@ export function MetasTab() {
             options={goalOptions}
             placeholder="Selecione a meta"
           />
-          <TextInput
+          <MoneyInput
             label="Valor"
             name="contribution-amount"
             value={contributionAmount}
-            onChange={(event) => setContributionAmount(event.target.value)}
+            onChange={setContributionAmount}
             placeholder="0"
-            inputMode="decimal"
           />
         </div>
         <TextInput
@@ -2609,13 +2605,12 @@ export function RecorrentesTab() {
             options={AMOUNT_MODE_OPTIONS}
           />
         </div>
-        <TextInput
+        <MoneyInput
           label="Valor previsto"
           name="recurring-amount"
           value={expectedAmount}
-          onChange={(event) => setExpectedAmount(event.target.value)}
+          onChange={setExpectedAmount}
           placeholder="120"
-          inputMode="decimal"
           hint={
             amountMode === "VARIABLE" ? "Previsão; o valor real é informado depois." : undefined
           }
@@ -2880,13 +2875,12 @@ export function PrestacoesTab() {
             options={categoryOptions}
             placeholder="Selecione a categoria"
           />
-          <TextInput
+          <MoneyInput
             label="Valor total"
             name="installment-total"
             value={totalAmount}
-            onChange={(event) => setTotalAmount(event.target.value)}
+            onChange={setTotalAmount}
             placeholder="2400"
-            inputMode="decimal"
             hint="Deve ser igual à soma das partes."
           />
           <div className="grid grid-cols-2 gap-3">
@@ -2938,13 +2932,12 @@ export function PrestacoesTab() {
                   placeholder="Selecione o instrumento"
                 />
                 <div className="grid grid-cols-2 gap-3">
-                  <TextInput
+                  <MoneyInput
                     label="Valor financiado"
                     name={`installment-leg-${index}-amount`}
                     value={leg.financedAmount}
-                    onChange={(event) => updateLeg(index, { financedAmount: event.target.value })}
+                    onChange={(value) => updateLeg(index, { financedAmount: value })}
                     placeholder="1200"
-                    inputMode="decimal"
                   />
                   <TextInput
                     label="Nº de prestações"

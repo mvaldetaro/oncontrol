@@ -19,3 +19,8 @@ Log cronológico, só de acréscimo. Registra ingest, consulta e lint da wiki. S
 - Absorção de `docs/DISCUSSIONS.md` → `docs/wiki/operacao/discussoes.md` (discussões)
 - Absorção de `docs/DECISIONS.md` → 42 ADRs em `docs/wiki/decisoes/` (0001 a 0042)
 - Atualização de `docs/wiki/README.md` com índice completo de todas as páginas
+
+## [2026-12-20] padrões | CODING_STANDARDS.md e GLOSSARY.md criados
+
+- Criação de `CODING_STANDARDS.md` na raiz (regras de juízo lidas na revisão `/code-review`; caminho registrado em `docs/agents/qualidade.md`)
+- Criação de `docs/wiki/GLOSSARY.md` (linguagem ubíqua do projeto; fonte obrigatória para nomes de domínio)

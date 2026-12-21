@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { test } from "@playwright/test";
 
-import { openTab, register, submitForm } from "./helpers";
+import { expectVisible, openTab, register, submitForm } from "./helpers";
 
 /**
  * E2E — salário + alocação (cenário 1 do PLANNING §Etapa 10).
@@ -17,13 +17,13 @@ test.describe("salário + alocação", () => {
     await openTab(page, "Contas");
     await page.locator('input[name="account-name"]').fill("Conta corrente");
     await submitForm(page);
-    await expect(page.getByText("Conta corrente").filter({ visible: true }).first()).toBeVisible();
+    await expectVisible(page, "Conta corrente");
 
     // Fonte de receita.
     await openTab(page, "Fontes de receita");
     await page.locator('input[name="income-source-name"]').fill("Salário");
     await submitForm(page);
-    await expect(page.getByText("Salário").filter({ visible: true }).first()).toBeVisible();
+    await expectVisible(page, "Salário");
 
     // Regra de alocação fixa de R$ 1.500,00 para a fonte "Salário".
     await openTab(page, "Alocações");
@@ -31,7 +31,7 @@ test.describe("salário + alocação", () => {
     await page.locator('input[name="rule-value"]').fill("1500");
     await page.locator('select[name="rule-source"]').selectOption({ label: "Salário" });
     await submitForm(page);
-    await expect(page.getByText("Reserva").filter({ visible: true }).first()).toBeVisible();
+    await expectVisible(page, "Reserva");
 
     // Registra a receita de R$ 6.000,00.
     await openTab(page, "Receitas");
@@ -42,11 +42,11 @@ test.describe("salário + alocação", () => {
     await page.locator('input[name="income-date"]').fill("2026-08-01");
     await page.locator('input[name="income-competence"]').fill("2026-08");
     await submitForm(page);
-    await expect(page.getByText("Salário mensal").filter({ visible: true }).first()).toBeVisible();
+    await expectVisible(page, "Salário mensal");
 
     // O resumo de alocação reflete a regra fixa (R$ 1.500,00 alocado).
     await openTab(page, "Alocações");
-    await expect(page.getByText("Receita total").filter({ visible: true }).first()).toBeVisible();
-    await expect(page.getByText("R$ 1.500,00").filter({ visible: true }).first()).toBeVisible();
+    await expectVisible(page, "Receita total");
+    await expectVisible(page, "R$ 1.500,00");
   });
 });

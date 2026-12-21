@@ -34,7 +34,7 @@ describe("cors preflight", () => {
     expect(response.statusCode).toBe(204);
     const allowMethods = response.headers["access-control-allow-methods"];
     expect(allowMethods).toBeDefined();
-    for (const method of ["GET", "POST", "PUT", "PATCH", "DELETE"]) {
+    for (const method of ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]) {
       expect(String(allowMethods)).toContain(method);
     }
     expect(response.headers["access-control-allow-origin"]).toBe("http://localhost:3001");

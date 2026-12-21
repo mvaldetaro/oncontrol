@@ -27,6 +27,9 @@ export const securityPlugin = fp(async (app, opts: SecurityPluginOptions) => {
   await app.register(cors, {
     origin: opts.env.WEB_ORIGIN,
     credentials: true,
+    // O default do @fastify/cors é "GET,HEAD,POST": sem isto, o preflight não
+    // autoriza PUT/PATCH/DELETE e o navegador bloqueia as mutações.
+    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   });
   // O limite é configurável via `RATE_LIMIT_MAX`; nos testes o `TEST_ENV` usa um
   // valor alto (10000) para não interferir na suíte, e o teste dedicado de

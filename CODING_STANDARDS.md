@@ -40,7 +40,7 @@ Lido na revisão (`/code-review`). O que o linter, o formatador e o compilador j
 
 ## Estado e dados
 
-- **Estado de servidor via TanStack Query/cache; estado puramente visual fica local.** Por quê: separa dados oficiais (da API) de UI transitória.
+- **Estado de servidor via TanStack Query/cache; estado puramente visual fica local.** Por quê: separa dados oficiais (da API) de UI transitória. Até o Query ser adotado, a convenção em curso é o fetch no mount via `useResourceList`/`useCreateForm` (`apps/web/src/hooks`): siga-a nos módulos novos e não misture abordagens num mesmo módulo.
 - **Dados financeiros oficiais vêm sempre da API; o cache do cliente nunca é fonte de verdade.** Por quê: o ledger canônico vive no servidor.
 
 ## Interfaces públicas

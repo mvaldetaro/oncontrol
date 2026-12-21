@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { TopBar } from "../components/TopBar";
 import { Alert, Button, Spinner, cn } from "../components/ui";
+import { NAV_ITEMS } from "../nav";
 import { ApiRequestError, getMe, logout } from "../services/api";
 import type { User } from "../services/api";
 
@@ -13,25 +14,6 @@ import type { User } from "../services/api";
  * nem pisca "Carregando…". Sem sessão (401), o cliente HTTP redireciona para
  * `/login`; aqui permanece o erro que não é 401.
  */
-
-const NAV_ITEMS = [
-  { to: "/dashboard", label: "Dashboard" },
-  { to: "/alertas", label: "Alertas" },
-  { to: "/receitas", label: "Receitas" },
-  { to: "/despesas", label: "Despesas" },
-  { to: "/transferencias", label: "Transferências" },
-  { to: "/alocacoes", label: "Alocações" },
-  { to: "/orcamento", label: "Orçamento" },
-  { to: "/metas", label: "Metas" },
-  { to: "/recorrentes", label: "Recorrentes" },
-  { to: "/prestacoes", label: "Prestações" },
-  { to: "/contas", label: "Contas" },
-  { to: "/fontes", label: "Fontes de receita" },
-  { to: "/categorias", label: "Categorias" },
-  { to: "/instrumentos", label: "Instrumentos" },
-  { to: "/cartoes", label: "Cartões" },
-  { to: "/faturas", label: "Faturas" },
-] as const;
 
 export const Route = createFileRoute("/_app")({
   component: AppShell,
@@ -69,8 +51,9 @@ function AppShell() {
   function handleLogout() {
     setLoggingOut(true);
     void logout()
-      .catch(() => {
-        // Ignora falha do logout; o redirecionamento ocorre de qualquer forma.
+      .catch((err: unknown) => {
+        // A falha não impede o redirecionamento, mas não pode ficar silenciosa.
+        console.error("Falha ao encerrar a sessão; redirecionando mesmo assim.", err);
       })
       .finally(() => navigate({ to: "/login" }));
   }
@@ -89,10 +72,10 @@ function AppShell() {
   if (user === null) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-surface">
-        <div className="flex items-center gap-2 text-sm text-muted">
+        <output className="flex items-center gap-2 text-sm text-muted">
           <Spinner className="h-5 w-5" />
           Carregando…
-        </div>
+        </output>
       </main>
     );
   }
@@ -110,6 +93,7 @@ function AppShell() {
             <Link
               key={item.to}
               to={item.to}
+              aria-current={pathname === item.to ? "page" : undefined}
               className={cn(
                 "-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
                 pathname === item.to

@@ -43,6 +43,9 @@ export default defineConfig({
         JWT_SECRET: "e2e-secret-at-least-16-chars",
         JWT_EXPIRES_IN: "15m",
         WEB_ORIGIN: "http://localhost:3001",
+        // Todos os testes saem do mesmo IP: sem um teto alto, a suíte esbarra no
+        // rate-limit global (mesmo racional do TEST_ENV dos testes de contrato).
+        RATE_LIMIT_MAX: "10000",
       },
     },
     {

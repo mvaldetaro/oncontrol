@@ -9,7 +9,9 @@
       "**/dist/**",
       "**/node_modules/**",
       "**/migrations/**",
-      "**/.omo/**"
+      "**/.omo/**",
+      "**/test-results/**",
+      "**/playwright-report/**"
     ]
   },
   "formatter": {

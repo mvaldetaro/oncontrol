@@ -16,6 +16,9 @@ routeTree.gen.ts
 .env.*
 !.env.example
 
+# Configuração local do compose (o exemplo versionado é compose-example.yaml)
+compose.yaml
+
 # Test / coverage
 coverage/
 playwright-report/

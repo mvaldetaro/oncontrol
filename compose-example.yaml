@@ -55,6 +55,7 @@ services:
         condition: service_completed_successfully
 
   web:
+    image: oncontrol-web:latest
     build:
       context: .
       dockerfile: docker/web.Dockerfile
@@ -64,6 +65,25 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 3001
+    ports:
+      - "3001:3001"
+    depends_on:
+      - api
+
+  # Perfil `dev`: Vite dev server com hot reload, montando o código-fonte do host
+  # sobre a imagem do `web` (que já traz as dependências instaladas).
+  # Usa a MESMA porta 3001 do `web` de produção — pare-o antes de subir:
+  #   podman compose stop web
+  #   podman compose --profile dev up -d web-dev
+  web-dev:
+    profiles: ["dev"]
+    image: oncontrol-web:latest
+    command: pnpm --filter @oncontrol/web dev --host 0.0.0.0
+    environment:
+      NODE_ENV: development
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    volumes:
+      - ./apps/web/src:/app/apps/web/src
     ports:
       - "3001:3001"
     depends_on:

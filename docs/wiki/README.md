@@ -58,6 +58,8 @@ Conhecimento integrado por assunto. Mantida pelas skills `asdlc-skills` (princip
 - [0040 postgres compose porta-web](decisoes/0040-postgres-compose-porta-web.md) — vigente
 - [0041 soft-delete crud](decisoes/0041-soft-delete-crud.md) — vigente
 - [0042 money tojson](decisoes/0042-money-tojson.md) — vigente
+- [0043 rotas irmãs por aba](decisoes/0043-rotas-irmas-por-aba.md) — vigente
+- [0044 sessão deslizante](decisoes/0044-sessao-deslizante-renovacao-jwt.md) — vigente
 
 ## Domínios
 

@@ -18,6 +18,30 @@ export class ApiRequestError extends Error {
   }
 }
 
+let unauthorizedHandler: (() => void) | null = null;
+
+let pendingRequests = 0;
+
+/**
+ * Espera as requisições em voo terminarem (com teto de 2s). Usada antes de
+ * encerrar a sessão: sem isso, uma resposta tardia poderia re-emitir o cookie
+ * renovado depois do logout, ressuscitando a sessão.
+ */
+async function waitForPendingRequests(): Promise<void> {
+  for (let attempt = 0; attempt < 40 && pendingRequests > 0; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
+
+/**
+ * Registra como reagir a uma sessão expirada (401): o app registra aqui a
+ * navegação do router, para o redirect ser uma troca de rota SPA. Sem
+ * registrador (antes do router subir), cai em navegação completa.
+ */
+export function setUnauthorizedHandler(handler: () => void): void {
+  unauthorizedHandler = handler;
+}
+
 /** Extrai `{ code, message }` de um corpo de erro desconhecido. */
 function parseErrorBody(status: number, data: unknown): ApiRequestError {
   if (typeof data === "object" && data !== null) {
@@ -42,39 +66,48 @@ function parseErrorBody(status: number, data: unknown): ApiRequestError {
 function redirectToLoginIfSessionExpired(status: number, path: string): void {
   const isAuthAttempt = path.startsWith("/auth/login") || path.startsWith("/auth/register");
   if (status === 401 && !isAuthAttempt) {
-    window.location.assign("/login");
+    if (unauthorizedHandler !== null) {
+      unauthorizedHandler();
+    } else {
+      window.location.assign("/login");
+    }
   }
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let response: Response;
+  pendingRequests += 1;
   try {
-    response = await fetch(`${API_BASE}${path}`, {
-      ...init,
-      credentials: "include",
-      headers: {
-        ...(init?.body !== undefined ? { "Content-Type": "application/json" } : {}),
-        ...init?.headers,
-      },
-    });
-  } catch {
-    throw new ApiRequestError(0, "NETWORK", "Não foi possível conectar ao servidor.");
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE}${path}`, {
+        ...init,
+        credentials: "include",
+        headers: {
+          ...(init?.body !== undefined ? { "Content-Type": "application/json" } : {}),
+          ...init?.headers,
+        },
+      });
+    } catch {
+      throw new ApiRequestError(0, "NETWORK", "Não foi possível conectar ao servidor.");
+    }
+
+    // 204 No Content (ex.: logout) não possui corpo.
+    if (response.status === 204) {
+      return undefined as T;
+    }
+
+    const data: unknown = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      const error = parseErrorBody(response.status, data);
+      redirectToLoginIfSessionExpired(error.status, path);
+      throw error;
+    }
+
+    return data as T;
+  } finally {
+    pendingRequests -= 1;
   }
-
-  // 204 No Content (ex.: logout) não possui corpo.
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  const data: unknown = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const error = parseErrorBody(response.status, data);
-    redirectToLoginIfSessionExpired(error.status, path);
-    throw error;
-  }
-
-  return data as T;
 }
 
 function get<T>(path: string): Promise<T> {
@@ -327,7 +360,10 @@ export function login(input: LoginInput): Promise<User> {
   return post<User>("/auth/login", input);
 }
 
-export function logout(): Promise<void> {
+export async function logout(): Promise<void> {
+  // Espera as requisições em voo para que nenhuma resposta tardia re-emita o
+  // cookie renovado depois da limpeza da sessão.
+  await waitForPendingRequests();
   return post<void>("/auth/logout");
 }
 
@@ -1144,16 +1180,21 @@ export function getCashNeeds(): Promise<CashNeeds> {
 /** Baixa a exportação CSV das movimentações (RNF-007/RF-042). */
 export async function exportTransactionsCsv(): Promise<Blob> {
   const path = "/export/transactions?format=csv";
-  const response = await fetch(`${API_BASE}${path}`, {
-    credentials: "include",
-  });
-  if (!response.ok) {
-    const data: unknown = await response.json().catch(() => null);
-    const error = parseErrorBody(response.status, data);
-    redirectToLoginIfSessionExpired(error.status, path);
-    throw error;
+  pendingRequests += 1;
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      credentials: "include",
+    });
+    if (!response.ok) {
+      const data: unknown = await response.json().catch(() => null);
+      const error = parseErrorBody(response.status, data);
+      redirectToLoginIfSessionExpired(error.status, path);
+      throw error;
+    }
+    return response.blob();
+  } finally {
+    pendingRequests -= 1;
   }
-  return response.blob();
 }
 
 // ---------------------------------------------------------------------------

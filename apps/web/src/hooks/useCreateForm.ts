@@ -32,6 +32,10 @@ export function useCreateForm(): CreateFormState {
       await run();
       setSuccess("Cadastro criado com sucesso.");
     } catch (err) {
+      // Sessão expirada (401): o cliente HTTP já redireciona para /login.
+      if (err instanceof ApiRequestError && err.status === 401) {
+        return;
+      }
       const message =
         err instanceof ApiRequestError || err instanceof Error
           ? err.message

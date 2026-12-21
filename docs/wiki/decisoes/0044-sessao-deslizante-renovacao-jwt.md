@@ -26,3 +26,5 @@ A renovação mantém o JWT sem estado e não adiciona componente novo; o refres
 ## Consequências
 
 Uma sessão ativa nunca expira sozinha; sem atividade por `JWT_EXPIRES_IN`, o cookie e o token expiram juntos e o próximo acesso cai no login. `JWT_EXPIRES_IN` é configuração de inatividade — o `.env.example` documenta esse efeito.
+
+Como toda resposta autenticada re-emite o cookie, uma resposta em voo poderia re-animar a sessão depois do logout: `logout` espera as requisições em voo terminarem antes de encerrar, para que a limpeza seja a última palavra.

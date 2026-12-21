@@ -34,6 +34,18 @@ function parseErrorBody(status: number, data: unknown): ApiRequestError {
   return new ApiRequestError(status, "UNKNOWN", "Erro inesperado");
 }
 
+/**
+ * Sessão expirada (401) fora de login/registro: o cookie deslizante não foi
+ * renovado por inatividade e o usuário volta para `/login`. Um 401 de
+ * `/auth/login` e `/auth/register` é credencial inválida, não sessão.
+ */
+function redirectToLoginIfSessionExpired(status: number, path: string): void {
+  const isAuthAttempt = path.startsWith("/auth/login") || path.startsWith("/auth/register");
+  if (status === 401 && !isAuthAttempt) {
+    window.location.assign("/login");
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -57,7 +69,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const data: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw parseErrorBody(response.status, data);
+    const error = parseErrorBody(response.status, data);
+    redirectToLoginIfSessionExpired(error.status, path);
+    throw error;
   }
 
   return data as T;
@@ -1129,24 +1143,15 @@ export function getCashNeeds(): Promise<CashNeeds> {
 
 /** Baixa a exportação CSV das movimentações (RNF-007/RF-042). */
 export async function exportTransactionsCsv(): Promise<Blob> {
-  const response = await fetch(`${API_BASE}/export/transactions?format=csv`, {
+  const path = "/export/transactions?format=csv";
+  const response = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
   });
   if (!response.ok) {
-    let code = "UNKNOWN";
-    let message = "Erro inesperado";
     const data: unknown = await response.json().catch(() => null);
-    if (typeof data === "object" && data !== null) {
-      code =
-        typeof (data as { code?: unknown }).code === "string"
-          ? (data as { code: string }).code
-          : code;
-      message =
-        typeof (data as { message?: unknown }).message === "string"
-          ? (data as { message: string }).message
-          : message;
-    }
-    throw new ApiRequestError(response.status, code, message);
+    const error = parseErrorBody(response.status, data);
+    redirectToLoginIfSessionExpired(error.status, path);
+    throw error;
   }
   return response.blob();
 }

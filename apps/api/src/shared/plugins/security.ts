@@ -5,7 +5,9 @@ import rateLimit from "@fastify/rate-limit";
 import fp from "fastify-plugin";
 
 import type { AppEnv } from "@oncontrol/config";
-import { UnauthorizedError } from "@oncontrol/domain-types";
+import { UnauthorizedError, asId } from "@oncontrol/domain-types";
+
+import { setSessionCookie } from "../security/session";
 
 /**
  * Plugin de segurança: cookie, JWT, CORS, rate-limit global e o hook de
@@ -41,12 +43,15 @@ export const securityPlugin = fp(async (app, opts: SecurityPluginOptions) => {
     keyGenerator: (request) => request.ip ?? "unknown",
   });
 
-  app.decorate("requireAuth", async (request) => {
+  app.decorate("requireAuth", async (request, reply) => {
     try {
       await request.jwtVerify();
     } catch (error) {
       request.log.warn({ err: error }, "token inválido ou ausente");
       throw new UnauthorizedError("Não autenticado");
     }
+    // Sessão deslizante: re-emite o JWT e o cookie a cada requisição
+    // autenticada, renovando a janela de inatividade (`JWT_EXPIRES_IN`).
+    setSessionCookie(app, reply, asId<"UserId">(request.user.sub), opts.env);
   });
 });

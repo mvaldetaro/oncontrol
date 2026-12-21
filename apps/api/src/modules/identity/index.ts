@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyPluginAsync, FastifyReply } from "fastify";
+import type { FastifyPluginAsync } from "fastify";
 
 import type { AppEnv } from "@oncontrol/config";
 import { loginSchema, registerSchema } from "@oncontrol/contracts";
@@ -15,9 +15,10 @@ import {
   UnauthorizedError,
   asId,
 } from "@oncontrol/domain-types";
-import type { User, UserId } from "@oncontrol/domain-types";
+import type { User } from "@oncontrol/domain-types";
 
 import { hashPassword, verifyPassword } from "../../shared/security/password";
+import { setSessionCookie } from "../../shared/security/session";
 
 /**
  * Módulo de identidade: cadastro, login, logout e leitura do usuário autenticado.
@@ -34,32 +35,6 @@ function toUserDto(user: User) {
     email: user.email,
     createdAt: user.createdAt,
   };
-}
-
-/**
- * Assina o JWT de sessão e o grava no cookie `token`.
- *
- * `reply.jwtSign` apenas assina e retorna o token; o cookie precisa ser gravado
- * explicitamente via `reply.setCookie` (a opção `cookie` do plugin só orienta a
- * LEITURA do token em `request.jwtVerify`).
- *
- * O flag `secure` é ligado somente em produção: em desenvolvimento/HTTP local o
- * cookie seria descartado pelo navegador e os testes (que rodam via `inject`)
- * também ficariam sem o `Set-Cookie` correspondente.
- */
-function setSessionCookie(
-  app: FastifyInstance,
-  reply: FastifyReply,
-  userId: UserId,
-  env: AppEnv,
-): void {
-  const token = app.jwt.sign({ sub: userId });
-  reply.setCookie("token", token, {
-    httpOnly: true,
-    path: "/",
-    sameSite: "lax",
-    secure: env.NODE_ENV === "production",
-  });
 }
 
 export const identityModule: FastifyPluginAsync<{ env: AppEnv }> = async (app, opts) => {

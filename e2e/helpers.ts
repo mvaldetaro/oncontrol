@@ -17,6 +17,9 @@ export function uniqueEmail(prefix = "e2e"): string {
 export async function register(page: Page, name = "Usuário E2E"): Promise<string> {
   const email = uniqueEmail();
   await page.goto("/register");
+  // Aguarda a hidratação do React: sem isso, o clique pode disparar o submit
+  // nativo do formulário (GET) ou um submit com campos vazios.
+  await page.waitForLoadState("networkidle");
   await page.locator('input[name="name"]').fill(name);
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill("senha-segura-123");
@@ -26,9 +29,9 @@ export async function register(page: Page, name = "Usuário E2E"): Promise<strin
   return email;
 }
 
-/** Navega para uma aba do dashboard pelo rótulo. */
+/** Navega para uma tela do app pelo rótulo do menu. */
 export async function openTab(page: Page, label: string): Promise<void> {
-  await page.getByRole("button", { name: label }).click();
+  await page.getByRole("link", { name: label }).click();
 }
 
 /** Preenche e envia o formulário ativo (o botão "Salvar" do FormCard). */
